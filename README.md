@@ -1,30 +1,23 @@
 # @kpihx-labs/opencode-math
 
-OpenCode TUI plugin for high-performance LaTeX math rendering to Unicode directly inside the terminal.
+OpenCode V2 TUI-only plugin for LaTeX math rendering to Unicode directly inside the terminal, powered by the sovereign Rust WebAssembly core [`latex-to-unicode`](https://github.com/kpihx-labs/latex-to-unicode).
 
-Powered by the sovereign Rust WebAssembly core [`latex-to-unicode`](https://github.com/kpihx-labs/latex-to-unicode).
+## V2 Behavior (TUI-only, Explore-only, Zero DB Mutation)
 
-## Installation
+- Registers `context.markdown.registerCodeBlockRenderer("latex" | "math", ...)` via `@opencode/plugin/tui` (`./tui`).
+- **TUI-only:** runs exclusively in the terminal client — `opencode.db`, Web KaTeX, Desktop, and exports keep canonical LaTeX intact.
+- **Explore-scoped:** renders Unicode math when the active session's agent is `Explore`, and delegates to `render.defaultRender()` for all other agents.
 
-Add to your `opencode.jsonc`:
+## Installation (`~/.config/opencode/cli.json`)
 
-```jsonc
+```json
 {
-  "plugin": [
-    "file://{env:HOME}/.agents/skills/k-opencode/scripts/plugins/tui/opencode-math/index.js"
+  "$schema": "https://opencode.ai/v2/cli.json",
+  "plugins": [
+    "file://{env:HOME}/.agents/skills/k-opencode/scripts/plugins/tui/opencode-math"
   ]
 }
 ```
-
-## Features
-
-- Converts inline `$ ... $` / `\(...\)` and block `$$ ... $$` / `\[...\]` math in agent messages.
-- Zero-latency WebAssembly execution.
-- High-fidelity Unicode mathematical alphabets, integrals, matrices, fractions, and accents.
-- **TUI persistence:** hooks `experimental.text.complete` (SessionProcessor text-end) and
-  mutates `output.text` **before** OpenCode calls `updatePart`. That is the supported path;
-  `experimental.chat.messages.transform` only mutates the LLM-bound deep copy and does not
-  change what the TUI renders. Post-hoc PATCH/SQLite was abandoned (broken on the v1 client).
 
 ## License
 

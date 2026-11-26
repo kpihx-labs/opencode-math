@@ -1,9 +1,13 @@
 {
   "name": "@kpihx-labs/opencode-math",
-  "version": "0.1.0",
-  "description": "OpenCode TUI plugin: High-performance LaTeX math rendering to Unicode in terminal using Rust WASM.",
+  "version": "0.2.0",
+  "description": "OpenCode V2 TUI-only LaTeX math renderer to Unicode (Explore-scoped, zero DB mutation) using Rust WASM.",
   "main": "index.js",
   "type": "module",
+  "exports": {
+    ".": "./index.js",
+    "./tui": "./tui.js"
+  },
   "author": "Ivann H. KAMDEM POUOKAM (KpihX) <kapoivha@gmail.com>",
   "license": "MIT",
   "keywords": [
@@ -13,5 +17,9 @@
     "unicode",
     "math",
     "tui"
-  ]
+  ],
+  "peerDependencies": {
+    "@opencode/plugin": ">=2.0.0",
+    "@opentui/core": ">=0.6.0"
+  }
 }
