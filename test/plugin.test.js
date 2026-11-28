@@ -16,7 +16,9 @@ mock.module("@opentui/core", () => ({
   },
 }));
 
-const { createLatexBlockRenderer, isExploreSession } = await import("../tui.js");
+const pluginModule = await import("../tui.js");
+const { createLatexBlockRenderer, isExploreSession } = pluginModule;
+const pluginDef = pluginModule.default;
 
 test("smoke conversion", () => {
   const res = latex_to_unicode("\\int_0^1 x dx = 1/2");
@@ -56,4 +58,28 @@ test("TUI renderer activates ONLY for Explore sessions and leaves Colab untouche
   expect(isExploreSession(fakeContext)).toBe(false);
   const colabOut = renderer({ text: "\\frac{a}{b} + \\alpha" }, fakeRender);
   expect(colabOut).toBe(defaultSentinel);
+});
+
+test("setup does not crash when built-in opencode.latex already registered latex/math", () => {
+  const registered = [];
+  const fakeContext = {
+    ui: { router: { current: () => null } },
+    data: { session: { get: () => undefined, message: { list: () => [] } } },
+    renderer: { nativeScene: { id: "scene" } },
+    theme: { text: { base: "#ffffff" } },
+    markdown: {
+      registerCodeBlockRenderer(lang) {
+        if (lang === "latex") {
+          throw new Error("Markdown code-block renderer already registered: latex");
+        }
+        registered.push(lang);
+        return () => {};
+      },
+    },
+  };
+
+  const cleanup = pluginDef.setup(fakeContext);
+  expect(registered).toEqual(["math"]);
+  expect(typeof cleanup).toBe("function");
+  cleanup();
 });

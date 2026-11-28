@@ -65,12 +65,23 @@ export function createLatexBlockRenderer(context, deps = {}) {
   };
 }
 
+function tryRegisterCodeBlockRenderer(markdown, language, renderer) {
+  if (typeof markdown?.registerCodeBlockRenderer !== "function") return undefined;
+  try {
+    return markdown.registerCodeBlockRenderer(language, renderer);
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    if (msg.includes("already registered")) return undefined;
+    throw err;
+  }
+}
+
 export default Plugin.define({
   id: "kpihx.opencode-math",
   setup(context) {
     const renderer = createLatexBlockRenderer(context);
-    const unregLatex = context.markdown.registerCodeBlockRenderer("latex", renderer);
-    const unregMath = context.markdown.registerCodeBlockRenderer("math", renderer);
+    const unregLatex = tryRegisterCodeBlockRenderer(context?.markdown, "latex", renderer);
+    const unregMath = tryRegisterCodeBlockRenderer(context?.markdown, "math", renderer);
     return () => {
       unregLatex?.();
       unregMath?.();
