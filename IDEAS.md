@@ -8,7 +8,7 @@ Captured 2026-09-23. Analysis only at capture time; no implementation yet.
 - During stream: TUI paints raw LaTeX via `text-delta` → `updatePartDelta`.
 - After stream: plugin mutates `output.text` → Unicode → `updatePart` refresh.
 - Result: **flash LaTeX mid-stream, Unicode only at the end**. Final persist is correct.
-- OpenCode 1.18.16 has **no** mutable mid-stream text hook. PR [#14741](https://github.com/anomalyco/opencode/pull/14741) (`stream.delta`) was **closed unmerged**. Upstream `dev` still only documents `experimental.text.complete`.
+- OpenCode has **no** mutable mid-stream text hook. PR [#14741](https://github.com/anomalyco/opencode/pull/14741) (`stream.delta`) was **closed unmerged**. Upstream `dev` still only documents `experimental.text.complete`.
 
 Constraint: only **closed** math spans (`$...$`, `$$...$$`, `\(...\)`, `\[...\]`) can safely convert. An open `$` mid-stream must stay raw or be concealed.
 
@@ -91,7 +91,7 @@ Target contract (non-negotiable):
 
 Same model as Markview nvim: display/conceal, never rewrite the stored buffer.
 
-## Can a plugin alone fix this on OpenCode 1.18.16?
+## Can a plugin alone fix this on OpenCode?
 
 **No.** Evidence:
 
@@ -99,7 +99,7 @@ Same model as Markview nvim: display/conceal, never rewrite the stored buffer.
 |--------|------|
 | [#11864](https://github.com/anomalyco/opencode/issues/11864) | Exact ask: `chat.display.transform` string→string, **TUI only**, **not persisted**, wire on `TextPart`. **CLOSED** (stale ~90d, never implemented). Modes proposed: `final` / `throttle` (default ~100ms) / `chunk`. Sync-only, error fallback to original text. |
 | [#10868](https://github.com/anomalyco/opencode/issues/10868) | Broader TUI/storage hooks. **CLOSED**. |
-| Local binary 1.18.16 | `chat.display.transform` count = **0**; `experimental.text.complete` present. |
+| Local binary | `chat.display.transform` count = **0**; `experimental.text.complete` present. |
 | `@opencode-ai/plugin` `tui.d.ts` | `TuiHostSlotMap` = chrome only (`sidebar_*`, `session_prompt`, footers, home_*). **No** `TextPart` / message-body slot. |
 | Plugin docs / events | toast, prompt.append, commands — no message-body display transform. |
 
@@ -214,9 +214,9 @@ Reopen / PR: implement `#11864` `chat.display.transform` at `TextPart`, with mat
 5. Desktop/web check: LaTeX visible
 6. Commit sovereign OpenCode patch + `opencode-math`; update docs
 
-**Without Step 1 (OpenCode patch), “TUI Unicode / DB LaTeX” is impossible on 1.18.16.**
+**Without Step 1 (OpenCode patch), “TUI Unicode / DB LaTeX” is impossible on OpenCode.**
 
 ## Cross-links
 
 - Streaming flash / mid-stream options: **P1–P6** in the section above (orthogonal: display-time vs persist-time; P4 becomes real once `#11864` exists).
-- Backend leftover fixes (underbrace, mid, bigl, frac): `latex-to-unicode` v0.1.1 `bc84794` — independent of storage-vs-display; still needed for correct Unicode when display path runs.
+- Backend leftover fixes (underbrace, mid, bigl, frac): `latex-to-unicode` `bc84794` — independent of storage-vs-display; still needed for correct Unicode when display path runs.
