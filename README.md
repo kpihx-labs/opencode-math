@@ -26,6 +26,26 @@ OpenCode V2 TUI-only plugin for LaTeX math rendering to Unicode directly inside 
 }
 ```
 
+## Deploy (GRAVÉ — no local-only artefacts)
+
+`wasm-pkg/` is a **checked-in runtime artefact**. It must exist on every infra that
+loads this plugin via `cli.json`. A past `wasm-pkg/.gitignore` containing `*`
+silently dropped it from git and broke PVE (`Cannot find module
+'./wasm-pkg/latex_to_unicode_wasm.js'`).
+
+```bash
+cd ~/.agents/skills/k-opencode/scripts/plugins/tui/opencode-math
+bun install
+# Prove the TUI entry resolves (wasm + @opencode/plugin + @opentui/core + solid-js):
+bun -e 'await import("./tui.js"); console.log("OK")'
+# Regenerate wasm only when latex-to-unicode itself changes:
+make sync-wasm   # copies from ~/Labs/KpihX-Labs/latex-to-unicode/pkg-node
+```
+
+Full OpenCode deploy contract → `k-opencode/references/plugin-deploy.md`.
+Kernel-wide rule (all skills, not only OpenCode) → `k-infras` Step 0c
+*Runtime artefacts must ship*.
+
 ## License
 
 MIT License. Copyright (c) 2026 Ivann H. KAMDEM POUOKAM (KpihX).

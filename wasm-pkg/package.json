@@ -1,0 +1,21 @@
+{
+  "type": "module",
+  "name": "latex-to-unicode-wasm",
+  "collaborators": [
+    "Ivann H. KAMDEM POUOKAM <kapoivha@gmail.com>"
+  ],
+  "description": "WebAssembly bindings for latex-to-unicode.",
+  "version": "0.1.1",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kpihx-labs/latex-to-unicode"
+  },
+  "files": [
+    "latex_to_unicode_wasm_bg.wasm",
+    "latex_to_unicode_wasm.js",
+    "latex_to_unicode_wasm.d.ts"
+  ],
+  "main": "latex_to_unicode_wasm.js",
+  "types": "latex_to_unicode_wasm.d.ts"
+}
